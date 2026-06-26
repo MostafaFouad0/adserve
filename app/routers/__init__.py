@@ -1,0 +1,1 @@
+from .campaigns import router as campaigns_router
