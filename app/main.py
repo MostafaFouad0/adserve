@@ -36,6 +36,7 @@ app.add_middleware(
 )
 
 app.include_router(routers.campaigns_router, prefix="/campaigns", tags=["campaigns"])
+app.include_router(routers.ads_router, prefix="/ads", tags=["ads"])
 
 
 if __name__=='__main__':

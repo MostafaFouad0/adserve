@@ -1,4 +1,5 @@
 from app.models.db.campaign import Campaign
+from app.models.pydantic.campaign import CampaignStatus
 
 
 def convert_campaign_to_dict(current_campaign:Campaign)->dict:
@@ -14,3 +15,7 @@ def convert_campaign_to_dict(current_campaign:Campaign)->dict:
         "start_date": current_campaign.start_date.isoformat(),
         "end_date": current_campaign.end_date.isoformat(),
     }
+
+
+def status_change_eligibility(current_status, new_status)->bool:
+    return not (current_status==new_status or current_status == CampaignStatus.COMPLETED.value)

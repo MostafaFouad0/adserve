@@ -3,16 +3,11 @@ from typing import Optional
 from pydantic import BaseModel
 from datetime import datetime
 from enum import StrEnum
-
+from app.models.pydantic.common import Devices
 
 class CreativeType(StrEnum):
     IMAGE = "image"
     VIDEO = "video"
-
-
-class Devices(StrEnum):
-    MOBILE = "mobile"
-    DESKTOP = "desktop"
 
 class CampaignStatus(StrEnum):
     ACTIVE = "active"
@@ -43,6 +38,9 @@ class CampaignCreateResponse(CampaignCreate):
     id:str
     status:CampaignStatus
 
+class CampaignUpdateStatus(BaseModel):
+    id:str
+    status:CampaignStatus
 
 class CampaignUpdatedResponse(BaseModel):
     id:str
