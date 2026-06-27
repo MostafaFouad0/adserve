@@ -52,7 +52,7 @@ async def serve_ad(request: AdServeRequest) -> AdServeResponse:
         country=ctx.country,
         device=ctx.device,
         interests=ctx.interests,
-        cost=0.1,
+        cost=settings.cost_per_impression,
         served_at=datetime.now()
     )
     await publish(AD_SERVE_TOPIC, event)

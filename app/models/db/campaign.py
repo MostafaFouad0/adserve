@@ -2,12 +2,10 @@ import uuid
 from datetime import date, datetime
 from sqlalchemy import String, Float, Date, DateTime, Index
 from sqlalchemy.dialects.postgresql import UUID, JSONB
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy.sql import func
 
-
-class Base(DeclarativeBase):
-    pass
+from app.models.db.common import Base
 
 
 class Campaign(Base):

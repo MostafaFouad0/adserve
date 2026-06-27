@@ -6,7 +6,9 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from alembic import context
 
 from app.settings import settings
-from app.models.db.campaign import Base
+from app.models.db.common import Base
+import app.models.db.campaign  # noqa: F401
+import app.models.db.impressions  # noqa: F401
 
 config = context.config
 
