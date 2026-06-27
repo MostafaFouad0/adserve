@@ -1,9 +1,16 @@
+from datetime import datetime
 import json
 import random
+from fastapi import status
 
+from app.controllers.ads.helpers import is_within_budget, update_campaign_budget
+from app.exceptions.api_exceptions import ErrorTypes, create_exception
+from app.infra.kafka.producer import publish
+from app.infra.kafka.topics import AD_SERVE_TOPIC
 from app.infra.redis.redis import get_redis
 from app.models.pydantic.ads import AdInfo, AdServeRequest, AdServeResponse
-from app.models.pydantic.campaign import CampaignCreative
+from app.models.pydantic.campaign import CampaignCreative, CampaignModel
+from app.models.pydantic.events import AdServeEvent
 from app.settings import settings
 
 
@@ -27,11 +34,29 @@ async def serve_ad(request: AdServeRequest) -> AdServeResponse:
         return AdServeResponse(filled=False)
 
     campaign_data = json.loads(campaign_raw)
-    creatives = campaign_data.get("creatives", [])
-    if not creatives:
+    campaign = CampaignModel.model_validate({**campaign_data})
+
+    if not campaign.creatives:
         return AdServeResponse(filled=False)
 
-    creative = CampaignCreative.model_validate(creatives[0])
+    creative = campaign.creatives[0]
+    is_budgete_ok = await is_within_budget(campaign, campaign_id)
+    if is_budgete_ok:
+        await update_campaign_budget(campaign,campaign_id)
+    else:
+        raise create_exception(ErrorTypes.BAD_REQUEST, message="Coudn't serve ads", status_code=status.HTTP_400_BAD_REQUEST)
+
+    event = AdServeEvent(
+        publisher_id=request.publisher_id,
+        campaign_id=campaign_id,
+        country=ctx.country,
+        device=ctx.device,
+        interests=ctx.interests,
+        cost=0.1,
+        served_at=datetime.now()
+    )
+    await publish(AD_SERVE_TOPIC, event)
+
     ad = AdInfo(
         campaign_id=campaign_id,
         creative=creative,

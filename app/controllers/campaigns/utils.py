@@ -10,7 +10,7 @@ def convert_campaign_to_dict(current_campaign:Campaign)->dict:
         "status": current_campaign.status,
         "budget": current_campaign.budget,
         "daily_budget": current_campaign.daily_budget,
-        "targets": current_campaign.targets,
+        "targeting": current_campaign.targets,
         "creatives": current_campaign.creatives,
         "start_date": current_campaign.start_date.isoformat(),
         "end_date": current_campaign.end_date.isoformat(),

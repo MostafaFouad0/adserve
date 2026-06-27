@@ -24,7 +24,7 @@ class CampaignTarget(BaseModel):
     interests:list[str]
     devices:list[Devices]
 
-class CampaignCreate(BaseModel):
+class CampaignModel(BaseModel):
     advertiser_id:str
     name:str
     budget:float
@@ -33,6 +33,8 @@ class CampaignCreate(BaseModel):
     creatives: list[CampaignCreative]
     start_date:datetime
     end_date:datetime
+
+class CampaignCreate(CampaignModel):...
 
 class CampaignCreateResponse(CampaignCreate):
     id:str

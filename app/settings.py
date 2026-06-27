@@ -32,5 +32,6 @@ class Settings(BaseSettings):
     app_env: str = "dev"
     debug: bool = False
 
+    cost_per_impression:float = 0.1
 
 settings = Settings()

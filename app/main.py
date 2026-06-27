@@ -1,14 +1,17 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from app import routers
 from app.infra.db.db import AsyncSessionFactory, check_connection
 from contextlib import asynccontextmanager
 
 from app.infra.redis.redis import close_pool
+from app.infra.kafka.broker import broker
+import app.infra.kafka.consumer  # registers kafka subscribers
 
 origins = [
-    "http://localhost:3000",  # React
-    "http://localhost:5173",  # Vite
+    "http://localhost:3000",
+    "http://localhost:5173",
     "http://127.0.0.1:3000",
 ]
 async def init_app(app:FastAPI):
@@ -18,7 +21,9 @@ async def init_app(app:FastAPI):
 @asynccontextmanager
 async def lifespan(market_app: FastAPI):
     await init_app(market_app)
+    await broker.start()
     yield
+    await broker.stop()
     await close_pool()
 
 
@@ -34,6 +39,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    return JSONResponse(
+        status_code=500,
+        content={"msg": "Internal server error", "type": "INTERNAL_SERVER_ERROR"},
+    )
+
 
 app.include_router(routers.campaigns_router, prefix="/campaigns", tags=["campaigns"])
 app.include_router(routers.ads_router, prefix="/ads", tags=["ads"])
