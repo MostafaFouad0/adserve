@@ -50,6 +50,7 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
 
 app.include_router(routers.campaigns_router, prefix="/campaigns", tags=["campaigns"])
 app.include_router(routers.ads_router, prefix="/ads", tags=["ads"])
+app.include_router(routers.creatives_router, prefix="/creatives", tags=["creatives"])
 
 
 if __name__=='__main__':

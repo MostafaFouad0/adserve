@@ -7,7 +7,6 @@ from app.models.pydantic.common import Devices
 
 class CreativeType(StrEnum):
     IMAGE = "image"
-    VIDEO = "video"
 
 class CampaignStatus(StrEnum):
     ACTIVE = "active"
